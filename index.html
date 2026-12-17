@@ -20,6 +20,9 @@ import * as T from 'three';
 import {GLTFLoader} from './lib/loaders/GLTFLoader.js';
 import {OrbitControls} from './lib/controls/OrbitControls.js';
 import {RoomEnvironment} from './lib/environments/RoomEnvironment.js';
+const EXPIRES=Date.parse('2026-12-20T00:46:00Z'),left=EXPIRES-Date.now()
+if(left<=0){document.body.innerHTML='<main style="display:block;padding:30vh 0;text-align:center"><h1>This link has expired</h1><p>Please contact Livinit for a new one.</p></main>';throw Error('Link expired')}
+setTimeout(()=>location.reload(),left+1000)
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)]
 const products=[['15080','Swivel-Rocker','Swivel rocker'],['15056','Sofa','Three-seat sofa'],['15952','Cocktail-Table','Cocktail table']]
 const view=$('#view'),hint=$('#hint'),c=$('canvas'),r=new T.WebGLRenderer({canvas:c,antialias:true})
