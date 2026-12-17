@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hamptons | Lloyd Flanders × Livinit</title>
+<style>
+@font-face{font-family:J;src:url(type.woff2)}*{box-sizing:border-box}body{color:#102743;background:#f7f6f2;margin:auto;padding:3vh 4vw;font:550 15px/1.5 J,Arial;max-width:1800px}header,nav,main,.brands{display:flex;align-items:center;gap:18px}header{justify-content:space-between;padding-bottom:20px;border-bottom:1px solid #d4d8d9}img{width:125px}img+span+img{width:86px}a{color:inherit;text-decoration:none}header a{font-weight:740}nav{margin:24px 0;gap:4px;flex-wrap:wrap}button{font:inherit;color:inherit;cursor:pointer;background:none;border:1px solid transparent;padding:10px 17px;border-radius:10px}button[aria-pressed=true]{background:#e2eae8;color:#164840;border-color:#b1c9c3}main{align-items:stretch;gap:4vw}#view{position:relative;background:#ebebe8;border-radius:19px;overflow:hidden;min-width:0;flex:1;height:clamp(425px,66vh,900px)}canvas{display:block;width:100%;height:100%;cursor:grab}canvas:active{cursor:grabbing}#hint{position:absolute;bottom:16px;left:20px;color:#435769;font-size:13px;pointer-events:none}#reset{position:absolute;top:14px;right:16px;background:#ffffffce;font-size:13px}article{width:min(31%,415px);align-self:center}h1{font-size:clamp(34px,3.5vw,66px);line-height:1.09;letter-spacing:-.055em;margin:15px 0 22px}p{color:#465764}small{font-size:12px;letter-spacing:.1em;color:#32665c;font-weight:800}#options{display:grid;gap:10px;margin:15px 0 24px}#options button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px;background-color:#fff;border:1px solid #ddd}#options button[aria-pressed=true]{outline:2px solid #23594d;border-color:transparent}i{width:50px;height:42px;display:inline-block;border-radius:6px;background-size:cover;flex:none;box-shadow:inset 0 0 0 1px #0001}footer{font-size:13px;color:#546777;margin-top:25px}#code{display:block;margin-top:14px}
+@media(max-width:840px){main{display:block}article{width:100%;margin:20px 0}#view{height:46vh;min-height:290px}nav button{padding:8px;font-size:13px}header a{font-size:13px}img{width:84px}img+span+img{width:60px}.brands{gap:10px}#options{grid-template-columns:1fr 1fr}#options button{font-size:13px}i{width:30px}}
+article{width:clamp(320px,34%,440px)}#options{grid-template-columns:1fr;gap:23px}fieldset{padding:0;border:0;margin:0;min-width:0}legend{font-weight:740;margin-bottom:10px;padding:0}fieldset>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}#options button{line-height:1.35;font-size:14px;padding:10px;gap:9px;font-weight:620}#options i{width:38px;height:42px}#options button[aria-pressed=true]{background:#f2f8f6}#view{height:clamp(490px,65vh,880px)}
+@media(max-width:840px){body{padding:2vh 4vw}article{width:auto;max-width:100%}h1{margin:5px 0 15px}#view{height:42vh;min-height:265px}#options{gap:16px}nav{margin:14px 0}#reset,#hint{font-size:12px}}
+@media(max-width:480px){#options button{font-size:13px;padding:8px}#options i{width:28px;height:36px}header{gap:7px}header a{font-size:12px}nav button{font-size:12px;padding:7px 6px}#view{height:37vh}#reset{right:8px;top:8px}#hint{bottom:9px;left:11px}article{margin:14px 0}}
+</style>
+<header><div class=brands><img src="lf.png" alt="Lloyd Flanders"><span>×</span><img src="icon.png" alt="Livinit"></div></header>
+<nav><button>Swivel rocker</button><button>Sofa</button><button>Cocktail table</button></nav>
+<main><div id=view><canvas></canvas><div id=hint role=status>Loading model…</div><button id=reset>Reset view</button></div>
+<article><small id=code></small><h1></h1><div id="options">
+<fieldset id="fabric"><legend>Cushion fabric</legend><div><button><i style="background-image:url(LoveboatMint.jpg)"></i>Loveboat Mint</button><button><i style="background-image:url(RumbaStraw.jpg)"></i>Rumba Straw</button></div></fieldset>
+<fieldset id="finish"><legend>Wicker frame</legend><div><button><i style="background-image:url(MatteWhite.jpg)"></i>Matte White</button><button><i style="background-image:url(Fawn.jpg)"></i>Fawn</button></div></fieldset>
+</div></article></main>
+<footer>Livinit film models · Reconstructed from product photos and swatches. Dimensions and colors are approximate. Lighting and glass reflections depend on the viewer.</footer>
+<script type=importmap>{"imports":{"three":"./lib/three.module.js"}}</script>
+<script type=module>
+import * as T from 'three';
+import {GLTFLoader} from './lib/loaders/GLTFLoader.js';
+import {OrbitControls} from './lib/controls/OrbitControls.js';
+import {RoomEnvironment} from './lib/environments/RoomEnvironment.js';
+const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)]
+const products=[['15080','Swivel-Rocker','Swivel rocker'],['15056','Sofa','Three-seat sofa'],['15952','Cocktail-Table','Cocktail table']]
+const view=$('#view'),hint=$('#hint'),c=$('canvas'),r=new T.WebGLRenderer({canvas:c,antialias:true})
+r.toneMapping=T.NeutralToneMapping;r.toneMappingExposure=.89;r.setPixelRatio(Math.min(2,devicePixelRatio));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap
+const s=new T.Scene(),cam=new T.PerspectiveCamera(32,1,.01,50),ctrl=new OrbitControls(cam,c)
+ctrl.maxPolarAngle=Math.PI*.497;ctrl.enablePan=false
+s.background=new T.Color(0xebece8)
+const env=new RoomEnvironment(),g=new T.PMREMGenerator(r);s.environment=g.fromScene(env,.035).texture;env.dispose();g.dispose();s.environmentIntensity=.76
+const l=new T.DirectionalLight(0xfff4df,1.68);l.position.set(3,6,4);l.castShadow=true;l.shadow.mapSize.set(2048,2048);Object.assign(l.shadow.camera,{left:-2,right:2,bottom:-2,top:2,near:.01,far:16});l.shadow.normalBias=.0015;l.shadow.radius=5;s.add(l)
+const ground=new T.Mesh(new T.PlaneGeometry(120,120),new T.ShadowMaterial({opacity:.145}));ground.receiveShadow=true;ground.rotation.x=-Math.PI/2;ground.position.y=-.002;s.add(ground)
+const params=new URLSearchParams(location.search)
+let index=Math.max(0,products.findIndex(p=>p[0]===params.get('sku'))),fawn=+(params.get('frame')==='fawn'),straw=+(params.get('fabric')==='straw'),mesh,stamp=0
+const loader=new GLTFLoader(),cache=new Map(),draw=()=>r.render(s,cam)
+ctrl.addEventListener('change',draw)
+function reset(){
+ if(!mesh)return
+ let box=new T.Box3().setFromObject(mesh),size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3())
+ let distance=Math.max((size.x+.43*size.z)/cam.aspect,size.y+.44*size.z)*2.05+.25*size.z
+ ctrl.target.copy(center);cam.position.copy(center).addScaledVector(new T.Vector3(.52,.37,1).normalize(),distance)
+ ctrl.minDistance=.28;ctrl.maxDistance=distance*2.8;ctrl.update();draw()
+}
+new ResizeObserver(()=>{cam.aspect=view.clientWidth/view.clientHeight;cam.updateProjectionMatrix();r.setSize(view.clientWidth,view.clientHeight,false);reset()}).observe(view)
+$('#reset').onclick=reset
+async function loadProduct(file){
+ const gltf=await loader.loadAsync(file+'?v=2')
+ const bindings=[]
+ gltf.scene.traverse(o=>{
+  if(!o.isMesh)return
+  o.castShadow=!o.material.transmission;o.receiveShadow=true
+  const maps=o.userData.gltfExtensions?.KHR_materials_variants?.mappings
+  if(!maps)return
+  bindings.push(Promise.all(maps.map(async m=>{
+    const mat=await gltf.parser.getDependency('material',m.material)
+    if(mat.map)mat.map.anisotropy=Math.min(8,r.capabilities.getMaxAnisotropy())
+    return {mat,variants:m.variants}
+  })).then(choices=>({o,choices})))
+ })
+ const choices=await Promise.all(bindings)
+ if(!choices.length)throw Error('No frame variants available')
+ return {model:gltf.scene,choices}
+}
+async function show(){
+ const t=++stamp,[id,slug,name]=products[index],isTable=index===2
+ const variant=isTable?fawn:fawn?(straw?1:2):(straw?3:0)
+ const stem='Hamptons-'+id+'-'+slug
+ const fn=stem+['','-Fawn','-Fawn-Mint','-White-Straw'][variant]+'.glb'
+ document.body.dataset.ready=''
+ $('#code').textContent='HAMPTONS  /  '+id;$('h1').textContent=name
+ all('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',index===i))
+ $('#fabric').hidden=isTable
+ all('#fabric button').forEach((b,i)=>b.setAttribute('aria-pressed',i===straw))
+ all('#finish button').forEach((b,i)=>b.setAttribute('aria-pressed',i===fawn))
+ const p=new URLSearchParams({v:'2',sku:id,frame:fawn?'fawn':'white',fabric:straw?'straw':'mint'})
+ history.replaceState(null,'','?'+p)
+ if(!cache.has(id)){hint.textContent='Loading model…';cache.set(id,loadProduct(stem+'.glb'))}
+ try{
+  const {model,choices}=await cache.get(id)
+  if(t!==stamp)return
+  for(const {o,choices:items} of choices){
+   const selected=items.find(a=>a.variants.includes(variant));o.material=selected.mat
+  }
+  if(mesh!==model){if(mesh)s.remove(mesh);mesh=model;s.add(mesh);reset()}else draw()
+  hint.textContent='Drag to rotate  ·  Scroll to zoom'
+  document.body.dataset.ready=fn
+ }catch(e){
+  if(t!==stamp)return
+  if(mesh)s.remove(mesh);mesh=null;draw()
+  cache.delete(id);hint.textContent='Preview unavailable. Please reload the page.';console.error(e)
+ }
+}
+all('nav button').forEach((b,i)=>b.onclick=()=>{index=i;show()})
+all('#finish button').forEach((b,i)=>b.onclick=()=>{fawn=i;show()})
+all('#fabric button').forEach((b,i)=>b.onclick=()=>{straw=i;show()})
+show()
+</script></html>
